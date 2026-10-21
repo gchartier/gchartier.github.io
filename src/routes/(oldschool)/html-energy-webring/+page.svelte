@@ -43,7 +43,8 @@
 		'https://reiscyberworld.neocities.org/',
 		'https://sidneyscape.space/',
 		'https://minxie.likesyou.org/',
-		'https://drparadox.neocities.org/'
+		'https://drparadox.neocities.org/',
+		'https://celcat.neocities.org/'
 	];
 
 	const indexDomain = 'https://www.gabriel-export.earth';
