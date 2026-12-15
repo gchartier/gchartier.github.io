@@ -44,7 +44,9 @@
 		'https://sidneyscape.space/',
 		'https://minxie.likesyou.org/',
 		'https://drparadox.neocities.org/',
-		'https://celcat.neocities.org/'
+		'https://celcat.neocities.org/',
+		'https://annabelsworld.nekoweb.org/',
+		'https://arlecooch-ie.nekoweb.org/'
 	];
 
 	const indexDomain = 'https://www.gabriel-export.earth';
