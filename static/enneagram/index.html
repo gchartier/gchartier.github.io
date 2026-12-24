@@ -2931,11 +2931,54 @@ const TYPE_TEXT = {
   },
 };
 
-// The three centers. how: what each type does with its group's emotion.
-const TRIADS = [
-  { name: 'Gut', types: [8, 9, 1], feeling: 'anger', color: 'var(--t0)', how: { 8: 'You let it out.', 9: 'You lose touch with it.', 1: 'You hold it in.' } },
-  { name: 'Heart', types: [2, 3, 4], feeling: 'shame', color: 'var(--t1)', how: { 2: 'You cover it by being good to people.', 3: 'You outrun it by succeeding.', 4: 'You answer it by being different.' } },
-  { name: 'Head', types: [5, 6, 7], feeling: 'fear', color: 'var(--t3)', how: { 5: 'You retreat into your mind.', 6: 'You look for something to rely on.', 7: 'You stay busy and look ahead.' } },
+// The four ways to split the nine types into threes. Members are the same as GROUPS in engine.js.
+// says: what the group shares. how: what each type does with it.
+const three = (...groups) => groups.map(([name, types, says, how], i) => ({ name, types, says, how, color: `var(--t${[0, 1, 3][i]})` }));
+const TRIADS = {
+  centers: {
+    name: 'Centers', about: 'the emotion you wrestle with most',
+    more: 'The centers are the best-known triads, and often what people mean by “your triad”. Everyone feels all three emotions, but one shapes each type most.',
+    groups: three(
+      ['Gut', [8, 9, 1], 'Shaped by anger.', { 8: 'You let it out.', 9: 'You lose touch with it.', 1: 'You hold it in.' }],
+      ['Heart', [2, 3, 4], 'Shaped by shame.', { 2: 'You cover it by being good to people.', 3: 'You outrun it by succeeding.', 4: 'You answer it by being different.' }],
+      ['Head', [5, 6, 7], 'Shaped by fear.', { 5: 'You retreat into your mind.', 6: 'You look for something to rely on.', 7: 'You stay busy and look ahead.' }],
+    ),
+  },
+  hornevian: {
+    name: 'Hornevian', about: 'how you go after what you want',
+    more: 'These are named after Karen Horney, a psychoanalyst who described people as moving against others, toward them or away from them. She wasn’t writing about the Enneagram. Don Riso and Russ Hudson used her idea to group the types this way.',
+    groups: three(
+      ['Assertive', [3, 7, 8], 'They go straight for what they want.', { 3: 'You set a goal and outwork everyone.', 7: 'You chase whatever looks exciting.', 8: 'You take charge and push.' }],
+      ['Compliant', [1, 2, 6], 'They try to earn it by doing what they think they should. They’re obeying their own conscience, not always other people.', { 1: 'You earn it by being right.', 2: 'You earn it by being caring.', 6: 'You earn it by being responsible.' }],
+      ['Withdrawn', [4, 5, 9], 'They step back into a world of their own.', { 4: 'You go into your feelings and imagination.', 5: 'You go into your thoughts.', 9: 'You go somewhere calm inside, where nothing can bother you.' }],
+    ),
+  },
+  harmonic: {
+    name: 'Harmonic', about: 'how you cope when you don’t get what you want',
+    more: 'These come from Don Riso and Russ Hudson. They help explain arguments: one person wants to look on the bright side, one wants to fix the problem, and one wants the feelings out in the open first.',
+    groups: three(
+      ['Positive Outlook', [2, 7, 9], 'They look on the bright side, and can avoid what’s wrong.', { 2: 'You point to your good intentions, and overlook your own needs.', 7: 'You turn to the next good thing, and overlook the pain.', 9: 'You say it’s fine, and overlook the problem.' }],
+      ['Competency', [1, 3, 5], 'They put feelings aside and try to solve it.', { 1: 'You go by what’s correct.', 3: 'You go by what works.', 5: 'You go by what you can work out for yourself.' }],
+      ['Reactive', [4, 6, 8], 'They react strongly, and want a real response from the other person.', { 4: 'You want someone to understand your hurt.', 6: 'You want to know whose side people are on.', 8: 'You want it said straight, right now.' }],
+    ),
+  },
+  relations: {
+    name: 'Object Relations', about: 'what you’ve come to expect from other people',
+    more: 'The name comes from psychology, where “object” means a person who matters to you. The idea is that early relationships leave a feeling we keep replaying. Teachers disagree most about this one.',
+    groups: three(
+      ['Attachment', [3, 6, 9], 'They adapt to hold on to the people and things that work for them.', { 3: 'You become what people admire.', 6: 'You stay loyal to what makes you feel safe.', 9: 'You blend in to keep things peaceful.' }],
+      ['Frustration', [1, 4, 7], 'What they get never quite matches the ideal they have in mind.', { 1: 'You try to fix what falls short.', 4: 'You long for what’s missing.', 7: 'You go looking for something better.' }],
+      ['Rejection', [2, 5, 8], 'They expect their own needs to be turned away, so they hide them and offer something useful instead.', { 2: 'You offer care.', 5: 'You offer what you know.', 8: 'You offer strength and protection.' }],
+    ),
+  },
+};
+const triadOf = (set, t) => TRIADS[set].groups.find((g) => g.types.includes(t));
+
+// These do not depend on type: any type can lead with any of them.
+const INSTINCTS = [
+  { name: 'Self-preservation', color: 'var(--t0)', what: 'Health, safety, money, food and home. People who lead with this one tend to be practical, and notice first whether everyone has what they need to be comfortable.' },
+  { name: 'Social', color: 'var(--t1)', what: 'Belonging, and your place among people. People who lead with this one notice first who’s here, how they connect, and what they could do together.' },
+  { name: 'Sexual, also called one-to-one or attraction', color: 'var(--t3)', what: 'Intensity and chemistry, with a person, an idea or an adventure. It isn’t only about sex, and it’s more than liking one-on-one time. People who lead with this one notice first where the spark is.' },
 ];
 
 // What the move along each line looks like.
@@ -3387,7 +3430,7 @@ const SYNC = BASE && canSign() && window.GUIDE_SYNC ? window.GUIDE_SYNC : null;
 // The test's own answers. Taking it again clears these and keeps the person.
 const blank = () => ({ seed: Math.floor(Math.random() * 1e9), test: null, at: 0, draft: null, sorts: [], picks: [], portrait: null, wide: false });
 // decided: a type, 0 for "not sure yet", null for no answer. read: types looked at before finishing the test.
-const fresh = () => ({ ...blank(), view: 'map', look: null, lens: 'types', name: '', decided: null, guess: null, wingVotes: [], wingAt: 0, read: [], sure: false,
+const fresh = () => ({ ...blank(), view: 'map', look: null, lens: 'types', triads: 'centers', name: '', decided: null, guess: null, wingVotes: [], wingAt: 0, read: [], sure: false,
   // wingKnown: a wing that came from my other phone and not from the questions. changed: when my result last did.
   id: newId(), wingKnown: null, changed: 0, part: 'about',
   // keys: what I sign with; my id is made from them. box: what friends seal their answers to me
@@ -3657,7 +3700,7 @@ const wingName = (t, w) => WINGS[t].names[wings(t).indexOf(w)];
 
 // ---- The map
 
-const LENSES = { types: 'Nine Types', triads: 'Triads', wings: 'Wings', lines: 'Growth and Stress', levels: 'Levels' };
+const LENSES = { types: 'Nine Types', triads: 'Triads', wings: 'Wings', lines: 'Growth and Stress', levels: 'Levels', instincts: 'Instincts' };
 
 // Nothing chosen: the whole symbol, and what its parts mean.
 function overview() {
@@ -3669,9 +3712,16 @@ function overview() {
       <p>People can do the same thing for very different reasons. So your type isn’t about what you do. It’s about why.</p>
       <p>Everyone has some of all nine, but one is your main type. The numbers aren’t a ranking, and no type is better than another.</p>
       <div class="nine">${TYPES.map((t) => `<button data-do="look:${t}"><b>${t}</b><span><strong>${TYPE_TEXT[t].name}</strong><br><span class="soft">${TYPE_TEXT[t].what}</span></span></button>`).join('')}</div>`],
-    triads: () => [enneagram(Object.fromEntries(TRIADS.flatMap((g) => g.types.map((t) => [t, g.color]))), { tap: true }), `
-      <p>The types come in three groups of three, called triads or centers. Each group is shaped most by one emotion, and each type in it deals with that emotion in its own way.</p>
-      <ul class="key">${TRIADS.map((g) => `<li style="--c:${g.color}"><b>${g.name}</b> (${g.types.join(', ')}): ${g.feeling}</li>`).join('')}</ul>`],
+    triads: () => {
+      const set = TRIADS[s.triads];
+      return [enneagram(Object.fromEntries(set.groups.flatMap((g) => g.types.map((t) => [t, g.color]))), { tap: true }), `
+      <p>A triad is a group of three types that have something in common. There are four ways to group them, and each type is in one triad of each kind.</p>
+      <div class="lenses" role="group" aria-label="Kind of triad">${Object.entries(TRIADS).map(([k, x]) => `<button data-do="triads:${k}" aria-pressed="${s.triads === k}">${x.name}</button>`).join('')}</div>
+      <h2>${set.name}: ${set.about}</h2>
+      <ul class="key">${set.groups.map((g) => `<li style="--c:${g.color}"><b>${g.name}</b> (${g.types.join(', ')}). ${g.says}</li>`).join('')}</ul>
+      <p>${set.more}</p>
+      ${s.decided ? `<p><b>You’re ${an(s.decided)}, so you’re in ${triadOf(s.triads, s.decided).name}.</b> ${triadOf(s.triads, s.decided).how[s.decided]}</p>` : ''}`];
+    },
     wings: () => [enneagram(lit([eg]), { tap: true, ring: { [wings(eg)[0]]: 'var(--t2)', [wings(eg)[1]]: 'var(--t2)' } }), `
       <p>Each type has 2 wings, which are always the types on either side. They flavor your main type, and most people lean toward one of them.</p>
       <p>For example, ${who} the wings are ${wings(eg).map((w) => NAMES[w]).join(' and ')}. Leaning toward ${NAMES[wings(eg)[0]]} is written ${eg}w${wings(eg)[0]} and called ${wingName(eg, wings(eg)[0])}. Leaning toward ${NAMES[wings(eg)[1]]} is ${eg}w${wings(eg)[1]}, ${wingName(eg, wings(eg)[1])}.</p>`],
@@ -3684,6 +3734,11 @@ function overview() {
       ${BANDS.map((b) => `<section class="band" style="--c:${b.color}"><h2>${b.name}: levels ${b.from} to ${b.from + 2}</h2><p>${b.what}</p></section>`).join('')}
       <p>Everyone moves up and down, even within a day. Growing means spending more of your life higher up. Your type doesn’t change, but its grip loosens.</p>
       <p>Tap a number, then choose Levels, to see all nine for that type.</p>`],
+    instincts: () => [enneagram(lit(s.decided ? [s.decided] : []), { tap: true }), `
+      <p>Instincts are three basic drives. Everyone has all three, but usually one leads, one supports it, and one gets neglected.</p>
+      <ul class="key">${INSTINCTS.map((x) => `<li style="--c:${x.color}"><b>${x.name}</b>. ${x.what}</li>`).join('')}</ul>
+      <p>They’re separate from your type, so they aren’t marked on the symbol. Any type can lead with any instinct, which is one reason two people of the same type can seem so different.</p>
+      <p>The test here doesn’t look for your instinct. To get a sense of it, notice which of the three you worry about most, and which you tend to forget.</p>`],
   }[s.lens]();
   return split(figure, `
     <h1 tabindex="-1">The Enneagram</h1>
@@ -3697,17 +3752,19 @@ const link = (t) => `<button class="link" data-do="look:${t}">${NAMES[t]}, ${TYP
 
 // One type chosen: everything about it, in the colors it is drawn in on the map.
 function card(t) {
-  const triad = TRIADS.find((g) => g.types.includes(t));
-  const figure = enneagram(lit([t]), { tap: true, arrows: lines(t), arc: triad.types, ring: { [wings(t)[0]]: 'var(--t2)', [wings(t)[1]]: 'var(--t2)' } });
+  const center = triadOf('centers', t);
+  const figure = enneagram(lit([t]), { tap: true, arrows: lines(t), arc: center.types, ring: { [wings(t)[0]]: 'var(--t2)', [wings(t)[1]]: 'var(--t2)' } });
   const parts = {
     about: () => `
       <ul class="key">
-        <li style="--c:var(--t1)"><b>Triad</b>: ${triad.name} (${triad.types.join(', ')}), shaped by ${triad.feeling}. ${triad.how[t]}</li>
+        <li style="--c:var(--t1)"><b>Center</b>: ${center.name} (${center.types.join(', ')}). ${center.says} ${center.how[t]}</li>
         <li style="--c:var(--t2)"><b>Wings</b>: ${wings(t).map(link).join(' and ')}</li>
         <li style="--c:var(--t3)"><b>Growth</b>: toward ${link(GROWTH[t])}. ${SHIFTS[t].growth}</li>
         <li style="--c:var(--t0)"><b>Stress</b>: toward ${link(STRESS[t])}. ${SHIFTS[t].stress}</li>
       </ul>
       ${facts(t)}
+      <h2>Its other triads</h2>
+      ${Object.entries(TRIADS).filter(([k]) => k !== 'centers').map(([k, set]) => { const g = triadOf(k, t); return `<p><b>${g.name}</b> (${g.types.join(', ')}), ${set.about}. ${g.how[t]} <button class="link" data-do="triads:${k}">See the ${set.name} triads</button></p>`; }).join('')}
       <h2>What it’s like</h2>
       ${TYPE_TEXT[t].portrait.map((p) => `<p>${p}</p>`).join('')}
       <h2>With each wing</h2>
@@ -3737,9 +3794,11 @@ function joined(a, b) {
   if (a === b) return ['You’re the same type, so you know each other from the inside.'];
   if (wings(a).includes(b)) out.push('They sit side by side, so each is one of the other’s wings.');
   for (const [x, y] of [[a, b], [b, a]]) if (GROWTH[x] === y) out.push(`A line joins them. In growth, ${an(x)} moves toward ${NAMES[y]}. In stress, ${an(y)} moves toward ${NAMES[x]}.`);
-  const triad = TRIADS.find((g) => g.types.includes(a) && g.types.includes(b));
-  if (triad) out.push(`Both are in the ${triad.name} triad, shaped by ${triad.feeling}.`);
-  return out.length ? out : ['Nothing on the map joins them directly, so what’s easy for one can puzzle the other.'];
+  // Any two types share exactly one triad, of one of the four kinds.
+  const [kind, set] = Object.entries(TRIADS).find(([k]) => triadOf(k, a) === triadOf(k, b));
+  const shared = triadOf(kind, a);
+  out.push(`Both are in the ${shared.name} triad, which is about ${set.about}. ${shared.says}`);
+  return out;
 }
 
 function pairPage() {
@@ -4264,6 +4323,7 @@ const actions = {
     set({ view: 'map', look, ...(early ? { read: [...s.read, look] } : {}) });
   },
   lens: (lens) => set({ lens }),
+  triads: (triads) => set({ view: 'map', look: null, lens: 'triads', triads }),
   guess: (t) => set({ guess: s.guess === Number(t) ? null : Number(t) }),
   mine: (t) => decide(Number(t) === s.decided ? null : Number(t)),
   decide: (t) => decide(Number(t)),
