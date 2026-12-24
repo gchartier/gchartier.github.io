@@ -54,7 +54,8 @@ svg .pin { fill: var(--ink); }
 svg .line { fill: none; stroke: var(--soft); stroke-width: 1; }
 svg text { fill: var(--ink); font-size: 7.5px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
 svg .tap { cursor: pointer; outline-offset: 0; }
-svg .arc { fill: none; stroke: var(--t1); stroke-width: 3; }
+svg .arc { fill: none; stroke-width: 3; }
+svg .triad { fill-opacity: 0.14; stroke-width: 1.8; stroke-linejoin: round; }
 svg .arrow line { stroke-dasharray: 80; animation: reach 0.5s ease-out; }
 @keyframes reach { from { stroke-dashoffset: 80; } to { stroke-dashoffset: 0; } }
 
@@ -107,6 +108,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .numbers button[aria-pressed='true'] { background: var(--t1); border-color: var(--t1); color: var(--on-ink); }
 ul.key { list-style: none; margin: 0.7rem 0 0; padding: 0; max-width: 36rem; }
 ul.key li { border-left: 0.35rem solid var(--c); padding-left: 0.8rem; margin-top: 0.6rem; }
+ul.key .lenses { margin-top: 0.5rem; }
+ul.key .lenses button { background: var(--card); }
+ul.key .lenses [aria-pressed='true'] { background: var(--t1); border-color: var(--t1); }
 details { margin-top: 1rem; max-width: 36rem; }
 summary { cursor: pointer; color: var(--soft); padding: 0.4rem 0; }
 details ul, .steps { margin: 0.3rem 0 0; padding-left: 1.2rem; }
@@ -3505,11 +3509,14 @@ function strings(done, isNew) {
 }
 
 // The real figure: 9 at the top, then 1 to 8 clockwise.
-// fill and ring: { type: color }. arrows: [from, to, color]. arc: three types in a row to join
-// along the circle. tap: numbers can be chosen. names: { type: [names] } to write beside them.
-function enneagram(fill = {}, { arrows = [], ring = {}, arc = null, tap = false, names = null } = {}) {
+// fill and ring: { type: color }. arrows: [from, to, color]. triads: [{ types, color }], each drawn
+// as a triangle, or along the circle when its types are neighbors. tap: numbers can be chosen. names: { type: [names] } to write beside them.
+function enneagram(fill = {}, { arrows = [], ring = {}, triads = [], tap = false, names = null } = {}) {
   const at = (t) => place(t % 9, 38).map(Number);
   const path = (ts) => `<polygon class="line" points="${ts.map((t) => at(t).join(',')).join(' ')}"/>`;
+  const groups = triads.map(({ types: [a, b, d], color }) => (b === (a % 9) + 1 && d === (b % 9) + 1
+    ? `<path class="arc" style="stroke:${color}" d="M${at(a)} A38 38 0 0 1 ${at(d)}"/>`
+    : `<polygon class="triad" style="stroke:${color};fill:${color}" points="${[a, b, d].map((t) => at(t).join(',')).join(' ')}"/>`)).join('');
   const drawn = arrows.map(([from, to, color]) => {
     const [x1, y1] = at(from), [x2, y2] = at(to);
     const len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len;
@@ -3527,7 +3534,7 @@ function enneagram(fill = {}, { arrows = [], ring = {}, arc = null, tap = false,
     const top = side === 'middle' ? y - (rows.length - 1) * 6.4 : y - (rows.length - 1) * 3.2;
     return rows.map((n, i) => `<text class="name" x="${x}" y="${top + i * 6.4}" style="text-anchor:${side}">${esc(n.length > 11 ? `${n.slice(0, 10)}…` : n)}</text>`).join('');
   }).join('');
-  return `<svg viewBox="${names ? '-34 -16 168 118' : '0 0 100 100'}" ${tap ? 'role="group"' : 'role="img"'} aria-label="The Enneagram symbol"><circle class="ring" cx="50" cy="50" r="38"/>${arc ? `<path class="arc" d="M${at(arc[0])} A38 38 0 0 1 ${at(arc[2])}"/>` : ''}${path([3, 6, 9])}${path([1, 4, 2, 8, 5, 7])}${drawn}${pins}${beside}</svg>`;
+  return `<svg viewBox="${names ? '-34 -16 168 118' : '0 0 100 100'}" ${tap ? 'role="group"' : 'role="img"'} aria-label="The Enneagram symbol"><circle class="ring" cx="50" cy="50" r="38"/>${path([3, 6, 9])}${path([1, 4, 2, 8, 5, 7])}${groups}${drawn}${pins}${beside}</svg>`;
 }
 const lit = (types) => Object.fromEntries(types.map((t) => [t, 'var(--t1)']));
 
@@ -3714,7 +3721,7 @@ function overview() {
       <div class="nine">${TYPES.map((t) => `<button data-do="look:${t}"><b>${t}</b><span><strong>${TYPE_TEXT[t].name}</strong><br><span class="soft">${TYPE_TEXT[t].what}</span></span></button>`).join('')}</div>`],
     triads: () => {
       const set = TRIADS[s.triads];
-      return [enneagram(Object.fromEntries(set.groups.flatMap((g) => g.types.map((t) => [t, g.color]))), { tap: true }), `
+      return [enneagram(Object.fromEntries(set.groups.flatMap((g) => g.types.map((t) => [t, g.color]))), { tap: true, triads: set.groups }), `
       <p>A triad is a group of three types that have something in common. There are four ways to group them, and each type is in one triad of each kind.</p>
       <div class="lenses" role="group" aria-label="Kind of triad">${Object.entries(TRIADS).map(([k, x]) => `<button data-do="triads:${k}" aria-pressed="${s.triads === k}">${x.name}</button>`).join('')}</div>
       <h2>${set.name}: ${set.about}</h2>
@@ -3752,19 +3759,19 @@ const link = (t) => `<button class="link" data-do="look:${t}">${NAMES[t]}, ${TYP
 
 // One type chosen: everything about it, in the colors it is drawn in on the map.
 function card(t) {
-  const center = triadOf('centers', t);
-  const figure = enneagram(lit([t]), { tap: true, arrows: lines(t), arc: center.types, ring: { [wings(t)[0]]: 'var(--t2)', [wings(t)[1]]: 'var(--t2)' } });
+  const triad = triadOf(s.triads, t); // the one lit up on the symbol
+  const figure = enneagram(lit([t]), { tap: true, arrows: lines(t), triads: [{ types: triad.types, color: 'var(--t1)' }], ring: { [wings(t)[0]]: 'var(--t2)', [wings(t)[1]]: 'var(--t2)' } });
   const parts = {
     about: () => `
       <ul class="key">
-        <li style="--c:var(--t1)"><b>Center</b>: ${center.name} (${center.types.join(', ')}). ${center.says} ${center.how[t]}</li>
+        <li style="--c:var(--t1)"><b>Triads</b>: tap one to see it on the symbol.
+          <div class="lenses" role="group" aria-label="Triads of this type">${Object.keys(TRIADS).map((k) => `<button data-do="light:${k}" aria-pressed="${s.triads === k}">${triadOf(k, t).name}</button>`).join('')}</div>
+          <p><b>${triad.name}</b> (${triad.types.join(', ')}), ${TRIADS[s.triads].about}. ${triad.how[t]} <button class="link" data-do="triads:${s.triads}">Compare the ${s.triads === 'centers' ? 'centers' : `${TRIADS[s.triads].name} triads`}</button></p></li>
         <li style="--c:var(--t2)"><b>Wings</b>: ${wings(t).map(link).join(' and ')}</li>
         <li style="--c:var(--t3)"><b>Growth</b>: toward ${link(GROWTH[t])}. ${SHIFTS[t].growth}</li>
         <li style="--c:var(--t0)"><b>Stress</b>: toward ${link(STRESS[t])}. ${SHIFTS[t].stress}</li>
       </ul>
       ${facts(t)}
-      <h2>Its other triads</h2>
-      ${Object.entries(TRIADS).filter(([k]) => k !== 'centers').map(([k, set]) => { const g = triadOf(k, t); return `<p><b>${g.name}</b> (${g.types.join(', ')}), ${set.about}. ${g.how[t]} <button class="link" data-do="triads:${k}">See the ${set.name} triads</button></p>`; }).join('')}
       <h2>What it’s like</h2>
       ${TYPE_TEXT[t].portrait.map((p) => `<p>${p}</p>`).join('')}
       <h2>With each wing</h2>
@@ -4323,6 +4330,7 @@ const actions = {
     set({ view: 'map', look, ...(early ? { read: [...s.read, look] } : {}) });
   },
   lens: (lens) => set({ lens }),
+  light: (triads) => set({ triads }),
   triads: (triads) => set({ view: 'map', look: null, lens: 'triads', triads }),
   guess: (t) => set({ guess: s.guess === Number(t) ? null : Number(t) }),
   mine: (t) => decide(Number(t) === s.decided ? null : Number(t)),
